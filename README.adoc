@@ -48,7 +48,7 @@ The PHP Console Router is a modern, attribute-based command-line application fra
 
 == Requirements
 
-* PHP 8.0 or higher
+* PHP 8.6 or higher
 * CLI SAPI (command-line interface)
 
 :leveloffset!:
@@ -82,6 +82,8 @@ project/
 <?php
 require_once 'vendor/autoload.php'; // or your autoloader
 
+use Inane\Console\Router\ConsoleRouter;
+
 $router = new ConsoleRouter($argv);
 $router->register(AppCommands::class);
 exit($router->run());
@@ -109,6 +111,9 @@ Create a simple command that greets a user:
 ----
 <?php
 
+use Inane\Console\Command\Argument;
+use Inane\Console\Command\Command;
+
 class HelloCommands
 {
     #[Command('hello', 'Say hello to someone')]
@@ -126,6 +131,8 @@ Register and run:
 
 [source,php]
 ----
+use Inane\Console\Router\ConsoleRouter;
+
 $router = new ConsoleRouter($argv);
 $router->register(HelloCommands::class);
 exit($router->run());
@@ -146,6 +153,15 @@ php console.php hello John
 :leveloffset: +1
 
 = Core Concepts
+
+All attributes are in the `Inane\Console\Command` namespace.
+
+[source,php]
+----
+use Inane\Console\Command\Argument;
+use Inane\Console\Command\Command;
+use Inane\Console\Command\Option;
+----
 
 == Commands
 
@@ -529,8 +545,8 @@ class DeployCommands
         #[Option('force', 'f', 'Skip safety checks', valueless: true)]
         bool $force = false,
 
-        #[Option('rollback', 'r', 'Rollback on failure', valueless: true)]
-        bool $rollback = true,
+        #[Option('no-rollback', 'n', 'Do not rollback on failure', valueless: true)]
+        bool $noRollback = false,
 
         #[Option('timeout', 't', 'Deployment timeout in seconds', 300)]
         int $timeout = 300
@@ -542,7 +558,7 @@ class DeployCommands
             echo "⚠️  Skipping safety checks" . PHP_EOL;
         }
 
-        if (!$rollback) {
+        if ($noRollback) {
             echo "⚠️  Auto-rollback disabled" . PHP_EOL;
         }
 
@@ -624,7 +640,6 @@ Arguments:
 
 Options:
   -a, --admin          Create as admin user
-  -h, --help           Display help for this command
 ----
 
 == Version Information
@@ -718,12 +733,14 @@ public function importData(
 
 === Methods
 
-==== `__construct(array $argv = [])`
+==== `__construct(array $argv = [], null|array|ConfigInterface|OptionsInterface $options = null)`
 
-Initialise the router with command-line arguments.
+Initialise the router with command-line arguments and, optionally, settings for <<topic-build-commands,`buildCommands`>>.
 
 [source,php]
 ----
+use Inane\Console\Router\ConsoleRouter;
+
 $router = new ConsoleRouter($argv);
 ----
 
@@ -735,6 +752,49 @@ Register a controller class containing commands.
 ----
 $router->register(AppCommands::class);
 ----
+
+==== `registerCommands(string|OptionsInterface $controllerClasses): void`
+
+Register one controller class name, or several held in an `Options` object.
+
+[#topic-build-commands]
+==== `buildCommands(): void`
+
+Register the controller classes found in the files of a directory. The classes must be autoloadable.
+
+[cols="1,3"]
+|===
+|Option |Description
+
+|`commands.path`
+|Directory to search, as a string or `Inane\File\Path`
+
+|`commands.glob`
+|File name pattern
+
+|`commands.glob_ignore`
+|Regular expression for file names to skip
+|===
+
+[source,php]
+----
+use Inane\Console\Router\ConsoleRouter;
+
+$router = new ConsoleRouter($argv, [
+    'commands' => [
+        'path'        => __DIR__ . '/src/Command',
+        'glob'        => '*.php',
+        'glob_ignore' => '/^Abstract/',
+    ],
+]);
+$router->buildCommands();
+exit($router->run());
+----
+
+==== `match(): int|array`
+
+Resolve the command without executing it. Returns an exit code if help, version or an error was output, otherwise
+`[$commandName, $command, $arguments]`.
 
 ==== `run(): int`
 
@@ -755,13 +815,18 @@ $commands = $router->getCommands();
 var_dump($commands);
 ----
 
+== Controller Base Types
+
+Controllers may extend `Inane\Console\Router\AbstractCommandController`, which implements
+`Inane\Console\Router\CommandControllerInterface`. Neither is required.
+
 == Select Control
 
 The `Inane\Console\Control\Select\Select` control renders an interactive
 terminal menu and returns either a `SelectOption` instance or only the selected
 index/value.
 
-=== `__construct(array $items, string $prompt = 'Use ↑/↓ to navigate, Enter to select', ?string $menuOptionFormat = null, bool $returnIndexOnly = false, ?Screen $screen = null)`
+=== `__construct(array $items = [], string $prompt = 'Use ↑/↓ to navigate, Enter to select', ?string $menuOptionFormat = null, bool $returnIndexOnly = false, ?Screen $screen = null)`
 
 Create a Select control with scalar items or `SelectOption` objects.
 
@@ -916,7 +981,7 @@ the same terminal.
 
 [source,php]
 ----
-$menu->screen->beep('Exiting...');
+$select->screen->beep('Exiting...');
 ----
 
 :leveloffset!:
@@ -938,7 +1003,7 @@ $menu->screen->beep('Exiting...');
 * Ensure the controller class is registered
 * Check that the method is `public`
 * Verify the `#[Command]` attribute syntax
-* Make sure PHP 8.0+ is being used
+* Make sure PHP 8.6+ is being used
 
 === "Required argument missing"
 

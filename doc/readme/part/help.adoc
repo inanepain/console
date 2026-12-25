@@ -42,7 +42,6 @@ Arguments:
 
 Options:
   -a, --admin          Create as admin user
-  -h, --help           Display help for this command
 ----
 
 == Version Information

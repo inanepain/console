@@ -16,5 +16,5 @@ The PHP Console Router is a modern, attribute-based command-line application fra
 
 == Requirements
 
-* PHP 8.0 or higher
+* PHP 8.6 or higher
 * CLI SAPI (command-line interface)

@@ -23,6 +23,8 @@ project/
 <?php
 require_once 'vendor/autoload.php'; // or your autoloader
 
+use Inane\Console\Router\ConsoleRouter;
+
 $router = new ConsoleRouter($argv);
 $router->register(AppCommands::class);
 exit($router->run());

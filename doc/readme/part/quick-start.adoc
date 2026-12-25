@@ -8,6 +8,9 @@ Create a simple command that greets a user:
 ----
 <?php
 
+use Inane\Console\Command\Argument;
+use Inane\Console\Command\Command;
+
 class HelloCommands
 {
     #[Command('hello', 'Say hello to someone')]
@@ -25,6 +28,8 @@ Register and run:
 
 [source,php]
 ----
+use Inane\Console\Router\ConsoleRouter;
+
 $router = new ConsoleRouter($argv);
 $router->register(HelloCommands::class);
 exit($router->run());

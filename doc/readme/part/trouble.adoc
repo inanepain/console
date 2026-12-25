@@ -11,7 +11,7 @@
 * Ensure the controller class is registered
 * Check that the method is `public`
 * Verify the `#[Command]` attribute syntax
-* Make sure PHP 8.0+ is being used
+* Make sure PHP 8.6+ is being used
 
 === "Required argument missing"
 

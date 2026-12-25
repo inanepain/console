@@ -4,12 +4,14 @@
 
 === Methods
 
-==== `__construct(array $argv = [])`
+==== `__construct(array $argv = [], null|array|ConfigInterface|OptionsInterface $options = null)`
 
-Initialise the router with command-line arguments.
+Initialise the router with command-line arguments and, optionally, settings for <<topic-build-commands,`buildCommands`>>.
 
 [source,php]
 ----
+use Inane\Console\Router\ConsoleRouter;
+
 $router = new ConsoleRouter($argv);
 ----
 
@@ -21,6 +23,49 @@ Register a controller class containing commands.
 ----
 $router->register(AppCommands::class);
 ----
+
+==== `registerCommands(string|OptionsInterface $controllerClasses): void`
+
+Register one controller class name, or several held in an `Options` object.
+
+[#topic-build-commands]
+==== `buildCommands(): void`
+
+Register the controller classes found in the files of a directory. The classes must be autoloadable.
+
+[cols="1,3"]
+|===
+|Option |Description
+
+|`commands.path`
+|Directory to search, as a string or `Inane\File\Path`
+
+|`commands.glob`
+|File name pattern
+
+|`commands.glob_ignore`
+|Regular expression for file names to skip
+|===
+
+[source,php]
+----
+use Inane\Console\Router\ConsoleRouter;
+
+$router = new ConsoleRouter($argv, [
+    'commands' => [
+        'path'        => __DIR__ . '/src/Command',
+        'glob'        => '*.php',
+        'glob_ignore' => '/^Abstract/',
+    ],
+]);
+$router->buildCommands();
+exit($router->run());
+----
+
+==== `match(): int|array`
+
+Resolve the command without executing it. Returns an exit code if help, version or an error was output, otherwise
+`[$commandName, $command, $arguments]`.
 
 ==== `run(): int`
 
@@ -41,13 +86,18 @@ $commands = $router->getCommands();
 var_dump($commands);
 ----
 
+== Controller Base Types
+
+Controllers may extend `Inane\Console\Router\AbstractCommandController`, which implements
+`Inane\Console\Router\CommandControllerInterface`. Neither is required.
+
 == Select Control
 
 The `Inane\Console\Control\Select\Select` control renders an interactive
 terminal menu and returns either a `SelectOption` instance or only the selected
 index/value.
 
-=== `__construct(array $items, string $prompt = 'Use ↑/↓ to navigate, Enter to select', ?string $menuOptionFormat = null, bool $returnIndexOnly = false, ?Screen $screen = null)`
+=== `__construct(array $items = [], string $prompt = 'Use ↑/↓ to navigate, Enter to select', ?string $menuOptionFormat = null, bool $returnIndexOnly = false, ?Screen $screen = null)`
 
 Create a Select control with scalar items or `SelectOption` objects.
 

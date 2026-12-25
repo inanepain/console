@@ -159,8 +159,8 @@ class DeployCommands
         #[Option('force', 'f', 'Skip safety checks', valueless: true)]
         bool $force = false,
 
-        #[Option('rollback', 'r', 'Rollback on failure', valueless: true)]
-        bool $rollback = true,
+        #[Option('no-rollback', 'n', 'Do not rollback on failure', valueless: true)]
+        bool $noRollback = false,
 
         #[Option('timeout', 't', 'Deployment timeout in seconds', 300)]
         int $timeout = 300
@@ -172,7 +172,7 @@ class DeployCommands
             echo "⚠️  Skipping safety checks" . PHP_EOL;
         }
 
-        if (!$rollback) {
+        if ($noRollback) {
             echo "⚠️  Auto-rollback disabled" . PHP_EOL;
         }
 

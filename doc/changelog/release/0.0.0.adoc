@@ -5,3 +5,6 @@
 
 * update: `Select` and `SelectOption` improved handling of *$items* array.
 * update: `Select` documentation.
+* new: `ConsoleRouter` accepts an `$options` argument.
+* new: `ConsoleRouter::buildCommands` registers controllers found in a directory.
+* update: requires PHP 8.6.

@@ -111,5 +111,5 @@ the same terminal.
 
 [source,php]
 ----
-$menu->screen->beep('Exiting...');
+$select->screen->beep('Exiting...');
 ----

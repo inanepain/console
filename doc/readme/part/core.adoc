@@ -1,5 +1,14 @@
 = Core Concepts
 
+All attributes are in the `Inane\Console\Command` namespace.
+
+[source,php]
+----
+use Inane\Console\Command\Argument;
+use Inane\Console\Command\Command;
+use Inane\Console\Command\Option;
+----
+
 == Commands
 
 Commands are defined using the `#[Command]` attribute on public methods.
