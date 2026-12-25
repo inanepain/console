@@ -73,7 +73,7 @@ use const PREG_OFFSET_CAPTURE;
  * methods, routing argv input to the correct handler, and basic parsing of
  * positional arguments and options.
  *
- * @version 0.3.0
+ * @version $Version$
  */
 class ConsoleRouter {
     //#region Properties
@@ -224,6 +224,7 @@ class ConsoleRouter {
                 $arg = $argAttrs[0]->newInstance();   // Creates a new instance of the attribute with passed arguments
                 $params[] = [
                     'type'        => 'argument',
+                    'variadic'    => $param->isVariadic(),
                     'name'        => $param->getName(),
                     // Gets parameter name
                     'required'    => $arg->required,
@@ -302,16 +303,17 @@ class ConsoleRouter {
 
         foreach($params as $param) {   // Parses argv into a final ordered argument list based on the parameter
             if ($param['type'] === 'argument') {
-                if (isset($arguments[$argIndex])) {   // <p>Determine if a variable is set and is not <b>NULL</b>.</p>
-                    $result[] = $arguments[$argIndex++];
-
-                    // Handle variadic arguments if it is the last argument.
-                    if (count($arguments) > $argIndex) {   // Counts all elements in an array, or something in an object.
-                        $result = array_merge($result, array_slice($arguments,$argIndex));                   // Merges the elements of one or more arrays together (if the input arrays have the same string keys, then the later value for that key will overwrite the previous one; if the arrays contain numeric keys, the later value will be appended)
+                if (isset($arguments[$argIndex])) {
+                    if ($param['variadic']) {
+                        // A variadic parameter is always last and takes everything left.
+                        $result = array_merge($result, array_slice($arguments, $argIndex));
+                        $argIndex = count($arguments);
+                    } else {
+                        $result[] = $arguments[$argIndex++];
                     }
                 } elseif ($param['required']) {
-                    throw new RuntimeException("Required argument '{$param['name']}' is missing.");   // Construct the exception. Note: The message is NOT binary safe.   // Custom construct template
-                } else {
+                    throw new RuntimeException("Required argument '{$param['name']}' is missing.");
+                } elseif (!$param['variadic']) {
                     $result[] = $param['default'];
                 }
             } elseif ($param['type'] === 'option') {
