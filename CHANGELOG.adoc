@@ -28,6 +28,7 @@
 * new: `ConsoleRouter` accepts an `$options` argument.
 * new: `ConsoleRouter::buildCommands` registers controllers found in a directory.
 * fix: `ConsoleRouter` no longer duplicates positional arguments when a command has more than one.
+* fix: Numeric input is no longer cast to `int` for `string` and `float` parameters.
 * update: requires PHP 8.6.
 
 :leveloffset!:

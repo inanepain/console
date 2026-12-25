@@ -42,9 +42,9 @@ use InvalidArgumentException;
 use ReflectionClass;
 use ReflectionException;
 use ReflectionMethod;
+use ReflectionType;
 
 use function array_filter;
-use function array_merge;
 use function array_slice;
 use function count;
 use function explode;
@@ -55,6 +55,7 @@ use function is_int;
 use function is_numeric;
 use function is_string;
 use function ksort;
+use function ltrim;
 use function preg_match;
 use function sprintf;
 use function str_contains;
@@ -225,6 +226,7 @@ class ConsoleRouter {
                 $params[] = [
                     'type'        => 'argument',
                     'variadic'    => $param->isVariadic(),
+                    'dataType'    => $param->getType(),
                     'name'        => $param->getName(),
                     // Gets parameter name
                     'required'    => $arg->required,
@@ -236,6 +238,7 @@ class ConsoleRouter {
                 $opt = $optAttrs[0]->newInstance();   // Creates a new instance of the attribute with passed arguments
                 $params[] = [
                     'type'        => 'option',
+                    'dataType'    => $param->getType(),
                     'name'        => $opt->name ?: $param->getName(),
                     // Gets parameter name
                     'shortcut'    => $opt->shortcut,
@@ -281,19 +284,19 @@ class ConsoleRouter {
                 $opt = substr($iValue, 2);          // Return part of a string or false on failure. For PHP8.0+ only string is returned
                 if (str_contains($opt, '=')) {   // Checks if $needle is found in $haystack and returns a boolean value
                     [$key, $value] = explode('=', $opt, 2);   // Split a string by a string
-                    $options[$key] = is_numeric($value) ? (int)$value : $value;
+                    $options[$key] = $value;
                 } else {
                     $v = isset($argv[$i + 1]) && !str_starts_with($argv[$i + 1], '-') ? $argv[++$i] : true;   // The function returns {@see true} if the passed $haystack starts from the | Parses argv into a final ordered argument list based on the parameter
-                    $options[$opt] = is_numeric($v) ? (int)$v : $v;
+                    $options[$opt] = $v;
                 }
             } elseif ($iValue !== '-' && str_starts_with($iValue, '-')) {   // The function returns {@see true} if the passed $haystack starts from the
                 // Short option
                 $opt = substr($iValue, 1);                                  // Return part of a string or false on failure. For PHP8.0+ only string is returned
                 $v = isset($argv[$i + 1]) && !str_starts_with($argv[$i + 1], '-') ? $argv[++$i] : true;                              // The function returns {@see true} if the passed $haystack starts from the | Parses argv into a final ordered argument list based on the parameter
-                $options[$opt] = is_numeric($v) ? (int)$v : $v;
+                $options[$opt] = $v;
             } else {
                 // Positional argument
-                $arguments[] = is_numeric($iValue) ? (int)$iValue : $iValue;
+                $arguments[] = $iValue;
             }
         }
 
@@ -306,10 +309,10 @@ class ConsoleRouter {
                 if (isset($arguments[$argIndex])) {
                     if ($param['variadic']) {
                         // A variadic parameter is always last and takes everything left.
-                        $result = array_merge($result, array_slice($arguments, $argIndex));
+                        foreach(array_slice($arguments, $argIndex) as $value) $result[] = $this->castValue($value, $param['dataType']);
                         $argIndex = count($arguments);
                     } else {
-                        $result[] = $arguments[$argIndex++];
+                        $result[] = $this->castValue($arguments[$argIndex++], $param['dataType']);
                     }
                 } elseif ($param['required']) {
                     throw new RuntimeException("Required argument '{$param['name']}' is missing.");
@@ -323,6 +326,8 @@ class ConsoleRouter {
                 if ($value === null && $param['shortcut'] && isset($options[$param['shortcut']])) {   // <p>Determine if a variable is set and is not <b>NULL</b>.</p>
                     $value = $options[$param['shortcut']];
                 }
+
+                $value = $this->castValue($value, $param['dataType']);
 
                 // Use default if not provided
                 if ($value === null) {
@@ -339,6 +344,28 @@ class ConsoleRouter {
         }
 
         return $result;
+    }
+    /**
+     * Converts a numeric command line value to suit the parameter receiving it.
+     *
+     * Parameters accepting a string, but no number, get the value as typed.
+     *
+     * @param mixed               $value Value from the command line.
+     * @param null|ReflectionType $type  Declared type of the parameter.
+     *
+     * @return mixed
+     */
+    private function castValue(mixed $value, ?ReflectionType $type): mixed {
+        if (!is_string($value) || !is_numeric($value)) return $value;
+
+        $types = explode('|', ltrim((string)$type, '?'));
+
+        return match (true) {
+            in_array('int', $types, true)    => (int)$value,
+            in_array('float', $types, true)  => (float)$value,
+            in_array('string', $types, true) => $value,
+            default                          => (int)$value,
+        };
     }
     #endregion Command Execution
 
