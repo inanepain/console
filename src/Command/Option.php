@@ -30,7 +30,7 @@ namespace Inane\Console\Command;
  * They may have a name, an optional shortcut, a description, a default value,
  * and an indicator of whether they are valueless.
  *
- * @version 0.3.0
+ * @version $Version$
  */
 #[\Attribute(\Attribute::TARGET_PARAMETER | \Attribute::IS_REPEATABLE)]
 class Option {

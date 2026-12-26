@@ -32,7 +32,7 @@ namespace Inane\Console\Command;
  * - description: A brief description of the command's purpose.
  * - aliases: Alternative names for the command.
  *
- * @version 0.3.0
+ * @version $Version$
  */
 #[\Attribute(\Attribute::TARGET_METHOD)]
 class Command {

@@ -29,7 +29,7 @@ namespace Inane\Console\Command;
  * This attribute holds metadata about a parameter, including its description,
  * whether it is required, and its default value.
  *
- * @version 0.3.0
+ * @version $Version$
  *
  * @param string $description A brief description of the parameter.
  * @param bool   $required    Indicates whether the parameter is mandatory. Default is true.
