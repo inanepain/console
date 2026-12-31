@@ -10,3 +10,4 @@
 * fix: `ConsoleRouter` no longer duplicates positional arguments when a command has more than one.
 * fix: Numeric input is no longer cast to `int` for `string` and `float` parameters.
 * update: requires PHP 8.6.
+* update: package icon.
